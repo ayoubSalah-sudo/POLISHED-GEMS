@@ -96,79 +96,93 @@ ob_start();
       <?php if (!empty($reclamations)): ?>
         <?php foreach ($reclamations as $reclamation): ?>
         <div class="col-lg-6 mb-4">
-          <div class="card border-0 shadow-sm h-100 hover-shadow" style="transition: all 0.3s;">
+          <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; overflow: hidden; transition: all 0.3s;">
+            
+            <!-- Colored Top Bar -->
+            <?php 
+            $topBarColor = '#6c757d'; // default gray
+            if ($reclamation['status'] === 'open') {
+              $topBarColor = '#dc3545'; // red
+            } elseif ($reclamation['status'] === 'in_progress') {
+              $topBarColor = '#ffc107'; // yellow
+            } elseif ($reclamation['status'] === 'resolved') {
+              $topBarColor = '#28a745'; // green
+            }
+            ?>
+            <div style="height: 4px; background: <?= $topBarColor ?>;"></div>
+            
             <div class="card-body p-4">
               
               <!-- Header with Status and Priority -->
               <div class="d-flex justify-content-between align-items-start mb-3">
                 <div>
                   <?php 
-                  $badgeClass = 'badge-secondary';
+                  $statusBg = '#6c757d';
                   $statusLabel = $reclamation['status'];
                   $statusIcon = 'tf-ion-clock';
                   if ($reclamation['status'] === 'open') {
-                    $badgeClass = 'badge-danger';
+                    $statusBg = '#dc3545';
                     $statusLabel = 'pending';
                     $statusIcon = 'tf-ion-alert-circled';
                   } elseif ($reclamation['status'] === 'in_progress') {
-                    $badgeClass = 'badge-warning';
+                    $statusBg = '#ffc107';
                     $statusLabel = 'in_progress';
                     $statusIcon = 'tf-ion-load-c';
                   } elseif ($reclamation['status'] === 'resolved') {
-                    $badgeClass = 'badge-success';
+                    $statusBg = '#28a745';
                     $statusLabel = 'resolved';
                     $statusIcon = 'tf-ion-checkmark-circled';
                   }
                   ?>
-                  <span class="badge <?= $badgeClass ?> badge-lg px-3 py-2">
-                    <i class="<?= $statusIcon ?>"></i> <?= strtoupper(__($statusLabel)) ?>
+                  <span class="badge" style="background: <?= $statusBg ?>; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase;">
+                    <i class="<?= $statusIcon ?>"></i> <?= __($statusLabel) ?>
                   </span>
                 </div>
                 
                 <div>
                   <?php
-                  $priorityBadge = 'badge-secondary';
+                  $priorityBg = '#6c757d';
                   $priorityIcon = 'tf-ion-minus-circled';
                   $priorityText = 'Medium';
                   
                   if (($reclamation['priority'] ?? 'medium') === 'low') {
-                    $priorityBadge = 'badge-info';
+                    $priorityBg = '#17a2b8';
                     $priorityIcon = 'tf-ion-arrow-down-c';
                     $priorityText = 'Low';
                   } elseif (($reclamation['priority'] ?? 'medium') === 'high') {
-                    $priorityBadge = 'badge-warning';
+                    $priorityBg = '#fd7e14';
                     $priorityIcon = 'tf-ion-arrow-up-c';
                     $priorityText = 'High';
                   } elseif (($reclamation['priority'] ?? 'medium') === 'urgent') {
-                    $priorityBadge = 'badge-danger';
+                    $priorityBg = '#e83e8c';
                     $priorityIcon = 'tf-ion-alert';
                     $priorityText = 'URGENT';
                   }
                   ?>
-                  <span class="badge <?= $priorityBadge ?> px-3 py-2">
+                  <span class="badge" style="background: <?= $priorityBg ?>; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.75rem;">
                     <i class="<?= $priorityIcon ?>"></i> <?= $priorityText ?>
                   </span>
                 </div>
               </div>
               
               <!-- Title -->
-              <h4 class="mb-3">
-                <i class="tf-ion-document-text"></i>
+              <h4 class="mb-3" style="color: #2c3e50; font-weight: 600;">
+                <i class="tf-ion-document-text" style="color: #655af3;"></i>
                 <?= htmlspecialchars($reclamation['title']); ?>
               </h4>
               
               <!-- Meta Information -->
               <div class="mb-3">
-                <p class="mb-2 text-muted">
-                  <i class="tf-ion-filing"></i>
+                <p class="mb-2" style="color: #6c757d; font-size: 0.9rem;">
+                  <i class="tf-ion-filing" style="color: #655af3;"></i>
                   <strong>Section:</strong> <?= htmlspecialchars($reclamation['section_name']); ?>
                 </p>
-                <p class="mb-2 text-muted">
-                  <i class="tf-ion-person"></i>
+                <p class="mb-2" style="color: #6c757d; font-size: 0.9rem;">
+                  <i class="tf-ion-person" style="color: #655af3;"></i>
                   <strong>Submitted by:</strong> <?= htmlspecialchars($reclamation['user_name']); ?>
                 </p>
-                <p class="mb-0 text-muted">
-                  <i class="tf-ion-calendar"></i>
+                <p class="mb-0" style="color: #6c757d; font-size: 0.9rem;">
+                  <i class="tf-ion-calendar" style="color: #655af3;"></i>
                   <strong>Date:</strong> <?= date('M d, Y', strtotime($reclamation['created_at'])); ?>
                 </p>
               </div>
@@ -177,14 +191,16 @@ ob_start();
               <div class="d-flex flex-wrap gap-2 mt-4">
                 <!-- View Button -->
                 <a href="<?= url('reclamations/' . $reclamation['id']); ?>" 
-                   class="btn btn-main flex-fill">
+                   class="btn flex-fill" 
+                   style="background: #655af3; color: white; border: none; border-radius: 8px; font-weight: 500; padding: 0.6rem 1rem;">
                   <i class="tf-ion-eye"></i> <?= __('view') ?>
                 </a>
                 
                 <!-- Edit Button (Students only) -->
                 <?php if (($_SESSION['role'] ?? null) === 'student' && ($_SESSION['user_id'] ?? null) == $reclamation['user_id']): ?>
                   <a href="<?= url('reclamations/' . $reclamation['id'] . '/edit'); ?>" 
-                     class="btn btn-outline-primary flex-fill">
+                     class="btn flex-fill" 
+                     style="background: white; color: #655af3; border: 2px solid #655af3; border-radius: 8px; font-weight: 500; padding: 0.6rem 1rem;">
                     <i class="tf-ion-edit"></i> <?= __('edit') ?>
                   </a>
                 <?php endif; ?>
@@ -195,7 +211,7 @@ ob_start();
                         method="post" 
                         style="display:inline; flex: 1;" 
                         onsubmit="return confirm('<?= __('are_you_sure') ?>')">
-                    <button type="submit" class="btn btn-outline-danger w-100">
+                    <button type="submit" class="btn w-100" style="background: white; color: #dc3545; border: 2px solid #dc3545; border-radius: 8px; font-weight: 500; padding: 0.6rem 1rem;">
                       <i class="tf-ion-trash-a"></i> <?= __('delete') ?>
                     </button>
                   </form>
@@ -209,11 +225,11 @@ ob_start();
                       method="post" 
                       style="display:inline;">
                   <?php if (!empty($reclamation['is_hidden'])): ?>
-                    <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                    <button type="submit" class="btn btn-sm w-100" style="background: #28a745; color: white; border: none; border-radius: 6px; padding: 0.4rem;">
                       <i class="tf-ion-eye"></i> Show To Students
                     </button>
                   <?php else: ?>
-                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100">
+                    <button type="submit" class="btn btn-sm w-100" style="background: #6c757d; color: white; border: none; border-radius: 6px; padding: 0.4rem;">
                       <i class="tf-ion-eye-disabled"></i> Hide From Students
                     </button>
                   <?php endif; ?>
