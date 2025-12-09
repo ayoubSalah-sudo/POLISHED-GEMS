@@ -118,6 +118,39 @@ class ReclamationController extends Controller
             $this->redirect('reclamations/create');
         }
 
+        // ========== PROFANITY CHECK ==========
+        require_once __DIR__ . '/../models/libraries/ProfanityFilter.php';
+        $profanityFilter = new ProfanityFilter();
+        
+        $textToCheck = $data['title'] . ' ' . $data['content'];
+        if ($profanityFilter->containsProfanity($textToCheck)) {
+            // Get detected words
+            $detectedWords = $profanityFilter->getDetectedWords($textToCheck);
+            
+            // BAN THE USER
+            require_once __DIR__ . '/../models/User.php';
+            $userModel = new User();
+            $userId = $this->currentUserId();
+            $banReason = 'Use of inappropriate language: ' . implode(', ', $detectedWords);
+            
+            // Update user to banned status
+            $userModel->update($userId, [
+                'is_banned' => 1,
+                'ban_reason' => $banReason
+            ]);
+            
+            // Log them out
+            session_destroy();
+            
+            // Redirect to login with error message
+            session_start();
+            $_SESSION['errors'] = ['🚫 YOUR ACCOUNT HAS BEEN BANNED! Reason: Use of vulgar language is strictly prohibited.'];
+            header('Location: ' . url('login'));
+            exit;
+        }
+        // ========================================
+
+
         $reclamationId = $this->reclamationModel->create($data);
         $reclamation = $this->reclamationModel->findById($reclamationId) ?? $data;
 
@@ -238,9 +271,71 @@ class ReclamationController extends Controller
 
         // Toggle the is_hidden status
         $newStatus = $reclamation['is_hidden'] ? 0 : 1;
-        $this->reclamationModel->updateVisibility($id, $newStatus);
+        $this->reclamationModel->update($id, ['is_hidden' => $newStatus]);
+        
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? url('reclamations')));
+        exit;
+    }
 
-        $this->redirect('reclamations');
+    /**
+     * Display analytics dashboard
+     */
+    public function dashboard(): void
+    {
+        $this->requireAuth();
+        $this->requireRole('admin');
+
+        // Get all reclamations
+        $allReclamations = $this->reclamationModel->findAll();
+
+        // Calculate statistics
+        $stats = [
+            'total' => count($allReclamations),
+            'open' => 0,
+            'in_progress' => 0,
+            'resolved' => 0,
+            'urgent' => 0,
+            'high' => 0,
+            'medium' => 0,
+            'low' => 0,
+        ];
+
+        $sectionStats = [];
+        $monthlyStats = [];
+        
+        foreach ($allReclamations as $rec) {
+            // Status count
+            if ($rec['status'] === 'open') $stats['open']++;
+            elseif ($rec['status'] === 'in_progress') $stats['in_progress']++;
+            elseif ($rec['status'] === 'resolved') $stats['resolved']++;
+            
+            // Priority count
+            $priority = $rec['priority'] ?? 'medium';
+            if (isset($stats[$priority])) $stats[$priority]++;
+            
+            // Section stats
+            $sectionName = $rec['section_name'] ?? 'Unknown';
+            if (!isset($sectionStats[$sectionName])) {
+                $sectionStats[$sectionName] = 0;
+            }
+            $sectionStats[$sectionName]++;
+            
+            // Monthly stats
+            $month = date('Y-m', strtotime($rec['created_at']));
+            if (!isset($monthlyStats[$month])) {
+                $monthlyStats[$month] = 0;
+            }
+            $monthlyStats[$month]++;
+        }
+
+        // Sort sections by count
+        arsort($sectionStats);
+        
+        // Get last 6 months for chart
+        ksort($monthlyStats);
+        $monthlyStats = array_slice($monthlyStats, -6, 6, true);
+
+        $this->view('dashboard/analytics', compact('stats', 'sectionStats', 'monthlyStats'));
     }
 
     private function requireAuth(): void
@@ -294,4 +389,3 @@ class ReclamationController extends Controller
         return $_SESSION['role'] ?? null;
     }
 }
-

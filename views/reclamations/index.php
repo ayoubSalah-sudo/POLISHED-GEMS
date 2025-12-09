@@ -7,7 +7,7 @@ ob_start();
 ?>
 
 <!-- Page Header -->
-<section class="page-title bg-1" style="background-image: url('<?= asset('front/images/portfolio/portfolio-2.jpg') ?>'); padding: 140px 0 80px;">
+<section class="page-title bg-1" style="background-image: url('<?= asset('front/images/slider/call-to-action-bg.jpg') ?>'); padding: 140px 0 80px;">
   <div class="container">
     <div class="row">
       <div class="col-md-12">

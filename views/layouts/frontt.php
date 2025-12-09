@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="<?= asset('front/css/style.css') ?>">
   <!-- Modern Enhancements -->
   <link rel="stylesheet" href="<?= asset('css/enhancements.css') ?>">
+  <!-- Chatbot -->
+  <link rel="stylesheet" href="<?= asset('css/chatbot.css') ?>">
 </head>
 
 <body id="body">
@@ -172,6 +174,8 @@
 
   <!-- Custom js -->
   <script src="<?= asset('front/js/script.js') ?>"></script>
+  <!-- Chatbot -->
+  <script src="<?= asset('js/chatbot.js') ?>"></script>
 
 </body>
 

@@ -146,6 +146,12 @@ if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
         </a>
       </li>
 
+      <li>
+        <a href="<?= url('admin/banned-users') ?>">
+          <i class="zmdi zmdi-block text-danger"></i> <span>Banned Users</span>
+        </a>
+      </li>
+
     </ul>
    
    </div>
@@ -186,13 +192,13 @@ if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
     </li>
     <li class="nav-item">
       <a class="nav-link dropdown-toggle dropdown-toggle-nocaret" data-toggle="dropdown" href="#">
-        <span class="user-profile"><img src="<?= asset('admin/images/user-avatar.jpg') ?>" class="img-circle" alt="user avatar"></span>
+        <span class="user-profile"><img src="<?= asset('admin/images/user-avatar.avif') ?>" class="img-circle" alt="user avatar"></span>
       </a>
       <ul class="dropdown-menu dropdown-menu-right">
        <li class="dropdown-item user-details">
         <a href="javaScript:void();">
            <div class="media">
-             <div class="avatar"><img class="align-self-start mr-3" src="<?= asset('admin/images/user-avatar.jpg') ?>" alt="user avatar"></div>
+             <div class="avatar"><img class="align-self-start mr-3" src="<?= asset('admin/images/user-avatar.avif') ?>" alt="user avatar"></div>
             <div class="media-body">
             <h6 class="mt-2 user-title"><?= htmlspecialchars($_SESSION['name'] ?? 'Admin') ?></h6>
             <p class="user-subtitle"><?= htmlspecialchars($_SESSION['email'] ?? 'admin@example.com') ?></p>

@@ -40,6 +40,13 @@ class AuthController extends Controller
             return;
         }
 
+        // Check if user is banned
+        if (!empty($user['is_banned'])) {
+            $errors[] = '🚫 Your account has been BANNED. Reason: ' . ($user['ban_reason'] ?? 'Terms violation');
+            $this->view('auth/login', compact('errors', 'email'));
+            return;
+        }
+
         $this->setUserSession($user);
         $this->redirect('reclamations');
     }

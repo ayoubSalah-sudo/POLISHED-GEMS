@@ -35,5 +35,28 @@ class User extends Model
 
         return (int)$this->db()->lastInsertId();
     }
+
+    public function update(int $id, array $data): bool
+    {
+        $fields = [];
+        $values = [];
+        
+        foreach ($data as $key => $value) {
+            $fields[] = "$key = :$key";
+            $values[$key] = $value;
+        }
+        
+        $values['id'] = $id;
+        $sql = "UPDATE {$this->table} SET " . implode(', ', $fields) . " WHERE id = :id";
+        $stmt = $this->db()->prepare($sql);
+        
+        return $stmt->execute($values);
+    }
+
+    public function getBannedUsers(): array
+    {
+        $stmt = $this->db()->query("SELECT id, name, email, ban_reason, banned_at FROM users WHERE is_banned = 1 ORDER BY banned_at DESC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 
